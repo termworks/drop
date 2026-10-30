@@ -136,20 +136,29 @@ nix run . -- --help
 Use `inputs.drop.url = "github:termworks/drop/vX.Y.Z";` in another flake and add
 `drop.packages.${system}.default` to its packages. Replace `vX.Y.Z` with a released
 tag whose cache workflow has passed. Accept the flake's cache configuration when
-prompted, or run `cachix use termworks` on the consumer machine. Consumers using
-Drop as a flake input also need the cache configured on their machine.
+prompted. Consumers using Drop as a flake input also need the cache configured
+on their machine, in `/etc/nix/nix.conf`:
+
+```ini
+extra-substituters = https://cache.bresilla.com/bresilla
+extra-trusted-public-keys = bresilla:zsecaZYIrjCJQS4AuGPmEVU5PRkiMmB/Mds3KaCzTvE=
+```
 
 Each package and architecture uses one stable pin, such as
-`drop-x86_64-linux`, with `--keep-revisions 5`. The five newest pin revisions
-are protected from cache cleanup; each binary retains its actual package version.
-Older revisions become eligible for garbage collection and may need rebuilding.
+`drop-x86_64-linux`, listed at <https://cache.bresilla.com/-/pins>. The pinned
+build is protected from cache cleanup; each binary retains its actual package
+version. Builds that are no longer pinned are removed and may need rebuilding.
 
-The shared `termworks` cache is published only on `v*` tag pushes. Its workflow
-builds on native x86_64 and ARM64 runners, checks version, help and static linkage,
-uploads and pins the runtime closures, and verifies fresh downloads with builders
-disabled. Publishing requires a Cachix per-cache write token in the repository's
-`CACHIX_AUTH_TOKEN` Actions secret. Never commit that token. Different source
-revisions or build inputs may require a new build.
+The `https://cache.bresilla.com/bresilla` cache is published only on `v*` tag
+pushes. Its workflow builds on native x86_64 and ARM64 runners, checks version,
+help and static linkage, then the shared
+[`attic-push`](https://github.com/bresilla/nixos/tree/main/.github/actions/attic-push)
+action uploads only the paths cache.nixos.org does not have and sets the pins;
+fresh downloads are verified with builders disabled. Publishing requires the
+organization Actions secrets `ATTIC_TOKEN` (an Attic token that may push to the
+`bresilla` cache) and `PIN_TOKEN` (the cache's pins API token);
+`NETBIRD_SETUP_KEY` is only needed for uploads over 95 MB. Never commit those
+tokens. Different source revisions or build inputs may require a new build.
 
 **Build.** One Go module; the build is [`.make.lua`](.make.lua), run with `oslo make`.
 
