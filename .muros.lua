@@ -1,7 +1,7 @@
--- build.bresilla.com builds every push to main (releases land there) and pins it in the bresilla cache.
+-- build.bresilla.com builds each v* release and pins it in the bresilla cache.
 local muros = require("muros")
 
-muros.trigger = { mode = "push", branches = { "main" }, manual = true }
+muros.trigger = { mode = "tag", branches = { "main" }, tags = { "v*" }, manual = true }
 muros.cache = {
     default = "bresilla",
     pin = true,
